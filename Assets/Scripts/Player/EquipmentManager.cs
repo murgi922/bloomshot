@@ -9,6 +9,15 @@ public class EquipmentManager : MonoBehaviour
     [SerializeField] private Transform harvestToolsParent;
     private List<EquipmentData> equipments = new List<EquipmentData>();
     private EquipmentData currentEquipment;
+    public enum ToolType
+    {
+        None,
+        WateringCan,
+        Hoe,
+        Seed
+    }
+    [SerializeField] private ToolType currentHarvestTool;
+    public ToolType CurrentHarvestTool => currentHarvestTool;
     private void Awake()
     {
         Instance = this;
@@ -63,6 +72,10 @@ public class EquipmentManager : MonoBehaviour
                 data.gameObject.SetActive(true);
             }
             else data.gameObject.SetActive(false);
+            if (currentEquipment.Data.equipName == "Hoe") currentHarvestTool = ToolType.Hoe;
+            else if (currentEquipment.Data.equipName == "Watering Can") currentHarvestTool = ToolType.WateringCan;
+            else if (currentEquipment.Data.equipName == "Seed") currentHarvestTool = ToolType.Seed;
+            else currentHarvestTool = ToolType.None;
         }
     }
     #endregion

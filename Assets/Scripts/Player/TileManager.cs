@@ -49,9 +49,9 @@ public class TileManager : MonoBehaviour
     }
     private void Update()
     {
-        if (PlayerManager.Instance.Equipment == PlayerManager.CurrentEquipment.Hoe ||
-            PlayerManager.Instance.Equipment == PlayerManager.CurrentEquipment.WateringCan ||
-            PlayerManager.Instance.Equipment == PlayerManager.CurrentEquipment.Seed)
+        if (EquipmentManager.Instance.CurrentHarvestTool == EquipmentManager.ToolType.Hoe ||
+            EquipmentManager.Instance.CurrentHarvestTool == EquipmentManager.ToolType.WateringCan ||
+            EquipmentManager.Instance.CurrentHarvestTool == EquipmentManager.ToolType.Seed)
         {
             IsHighlight = true;
         }
@@ -61,15 +61,15 @@ public class TileManager : MonoBehaviour
     #region Custom Functions
     public void InteractActionPressed()
     {
-        if (PlayerManager.Instance.Equipment == PlayerManager.CurrentEquipment.WateringCan)
-        {
-            ChangeGround.Instance.InteractActionPressed(true);
-        }
-        else if (PlayerManager.Instance.Equipment == PlayerManager.CurrentEquipment.Hoe)
+        if (EquipmentManager.Instance.CurrentHarvestTool == EquipmentManager.ToolType.WateringCan)
         {
             ChangeGround.Instance.InteractActionPressed(false);
         }
-        else if (PlayerManager.Instance.Equipment == PlayerManager.CurrentEquipment.Seed)
+        else if (EquipmentManager.Instance.CurrentHarvestTool == EquipmentManager.ToolType.Hoe)
+        {
+            ChangeGround.Instance.InteractActionPressed(true);
+        }
+        else if (EquipmentManager.Instance.CurrentHarvestTool == EquipmentManager.ToolType.Seed)
         {
             ChangePlant.Instance.InteractActionPressed();
         }
