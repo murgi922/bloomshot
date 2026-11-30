@@ -5,6 +5,7 @@ public class EquipmentManager : MonoBehaviour
 {
     public static EquipmentManager Instance;
     #region Variables
+    #region Changing equipment variables
     [SerializeField] private Transform weaponsParent;
     [SerializeField] private Transform harvestToolsParent;
     private List<EquipmentData> equipments = new List<EquipmentData>();
@@ -16,8 +17,23 @@ public class EquipmentManager : MonoBehaviour
         Hoe,
         Seed
     }
-    [SerializeField] private ToolType currentHarvestTool;
+    private ToolType currentHarvestTool;
     public ToolType CurrentHarvestTool => currentHarvestTool;
+    #endregion
+    #region Equipment Animation Variables
+    private string currentAnimation;
+    private Animator currentAnimator;
+    public enum AnimationStates
+    {
+        Idle,
+        Shoot,
+        Reload,
+        Tool
+    }
+    private AnimationStates animState;
+    #endregion
+    #endregion
+    #region Built in functions
     private void Awake()
     {
         Instance = this;
@@ -38,6 +54,9 @@ public class EquipmentManager : MonoBehaviour
             }
         }
     }
+    #endregion
+    #region Custom functions
+    #region Equipment Changing
     public void CycleEquipment()
     {
         for(int i = 0; i < equipments.Count; i++)
@@ -70,6 +89,8 @@ public class EquipmentManager : MonoBehaviour
             {
                 currentEquipment = data;
                 data.gameObject.SetActive(true);
+
+                currentAnimator = currentEquipment.GetComponent<Animator>();
             }
             else data.gameObject.SetActive(false);
             if (currentEquipment.Data.equipName == "Hoe") currentHarvestTool = ToolType.Hoe;
@@ -78,5 +99,94 @@ public class EquipmentManager : MonoBehaviour
             else currentHarvestTool = ToolType.None;
         }
     }
+    #endregion
+    #region Equipment Animations
+    public void AttackActionPressed()
+    {
+        if (currentEquipment.Data.equipmentType == Equipment.EquipmentType.Weapon)
+        {
+            animState = AnimationStates.Shoot;
+            CheckAnimation(animState);
+        }
+    }
+    public void ReloadActionPressed()
+    {
+        if (currentEquipment.Data.equipmentType == Equipment.EquipmentType.Weapon)
+        {
+            animState = AnimationStates.Reload;
+            CheckAnimation(animState);
+        }
+    }
+    public void InteractActionPressed()
+    {
+        if (currentEquipment.Data.equipmentType == Equipment.EquipmentType.Tool)
+        {
+            animState = AnimationStates.Tool;
+            CheckAnimation(animState);
+        }
+    }
+    private void CheckAnimation(AnimationStates state)
+    {
+        if (currentAnimator != null)
+        {
+            if (currentEquipment.Data.equipmentType == Equipment.EquipmentType.Weapon)
+            {
+                if (state == AnimationStates.Shoot && HasAnimationState(currentAnimator, "Shoot"))
+                {
+                    ChangeAnimation(currentAnimator, "Shoot");
+                }
+                else if (state == AnimationStates.Reload && HasAnimationState(currentAnimator, "Reload"))
+                {
+                    ChangeAnimation(currentAnimator, "Reload");
+                }
+                else if (state == AnimationStates.Idle && HasAnimationState(currentAnimator, "Idle"))
+                {
+                    ChangeAnimation(currentAnimator, "Idle");
+                }
+            }
+            else if (currentEquipment.Data.equipmentType == Equipment.EquipmentType.Tool)
+            {
+                if (state == AnimationStates.Tool && HasAnimationState(currentAnimator, "ToolAnim"))
+                {
+                    ChangeAnimation(currentAnimator, "ToolAnim");
+                }
+                else if (state == AnimationStates.Idle && HasAnimationState(currentAnimator, "Idle"))
+                {
+                    ChangeAnimation(currentAnimator, "Idle");
+                }
+            }
+        }
+    }
+    private void ChangeAnimation(Animator animator, string animName)
+    {
+        if (currentAnimation != animName)
+        {
+            animator.CrossFade(animName, 0f);
+        }
+    }
+    public void AnimationEnd()
+    {
+        animState = AnimationStates.Idle;
+        CheckAnimation(animState);
+    }
+    private bool HasAnimationState(Animator animator, string name, int layerIndex = 0)
+    {
+        int hash;
+        hash = Animator.StringToHash(name);
+        return animator.HasState(layerIndex, hash);
+    }
+    #endregion
+    #region Miscellaneous
+    public void ExchangeWeaponInd(SpriteRenderer playerSpriteRend)
+    {
+        int ind = playerSpriteRend.sortingOrder;
+        int ind1 = equipments[0].GetComponent<SpriteRenderer>().sortingOrder;
+        foreach (EquipmentData obj in equipments)
+        {
+            obj.GetComponent<SpriteRenderer>().sortingOrder = ind;
+        }
+        playerSpriteRend.sortingOrder = ind1;
+    }
+    #endregion
     #endregion
 }
