@@ -6,15 +6,7 @@ public class PlayerManager : MonoBehaviour
     public static PlayerManager Instance;
     private InputAction interactAction;
     private InputAction prevAction;
-    public enum CurrentEquipment
-    {
-        None,
-        WateringCan,
-        Hoe,
-        Seed
-    }
-    [SerializeField] private CurrentEquipment currentEquipment;
-    public CurrentEquipment Equipment => currentEquipment;
+    private InputAction attackAction;
     private void Start()
     {
         interactAction = InputSystem.actions.FindAction("Interact");
@@ -24,6 +16,10 @@ public class PlayerManager : MonoBehaviour
         prevAction = InputSystem.actions.FindAction("Previous");
         if (prevAction != null) prevAction.Enable();
         else Debug.LogError("Previous action could not be found in player manager!");
+
+        attackAction = InputSystem.actions.FindAction("Attack");
+        if (attackAction != null) attackAction.Enable();
+        else Debug.LogError("Attack action could not be found in player manager!");
     }
     private void Awake()
     {
@@ -34,10 +30,15 @@ public class PlayerManager : MonoBehaviour
         if (interactAction.WasPressedThisFrame())
         {
             TileManager.Instance.InteractActionPressed();
+            EquipmentManager.Instance.InteractActionPressed();
         }
         if (prevAction.WasPressedThisFrame())
         {
             EquipmentManager.Instance.CycleEquipment();
+        }
+        if (attackAction.WasPressedThisFrame())
+        {
+            EquipmentManager.Instance.AttackActionPressed();
         }
     }
 }

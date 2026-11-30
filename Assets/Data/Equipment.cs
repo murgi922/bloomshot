@@ -10,7 +10,9 @@ public class Equipment : ScriptableObject
     public enum EquipmentType
     {
         Weapon,
-        Tool
+        Tool,
+        Consumable
     }
+    public EquipmentType equipmentType;
     public GameObject prefab;
 }

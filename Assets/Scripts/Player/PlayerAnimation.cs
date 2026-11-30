@@ -2,7 +2,6 @@ using UnityEngine;
 
 public class PlayerAnimation : MonoBehaviour
 {
-    [SerializeField] private GameObject[] equipments;
     [SerializeField] private Animator animator;
     private SpriteRenderer playerSpriteRend;
     private string currentAnimation = "";
@@ -16,7 +15,7 @@ public class PlayerAnimation : MonoBehaviour
             if (value != isBack)
             {
                 isBack = value;
-                ExchangeWeaponInd();
+                EquipmentManager.Instance.ExchangeWeaponInd(playerSpriteRend);
             }
         }
     }
@@ -66,15 +65,5 @@ public class PlayerAnimation : MonoBehaviour
     public void SendMoveValue(Vector2 value)
     {
         moveValue = value;
-    }
-    private void ExchangeWeaponInd()
-    {
-        int ind = playerSpriteRend.sortingOrder;
-        int ind1 = equipments[0].GetComponent<SpriteRenderer>().sortingOrder;
-        foreach (GameObject obj in equipments)
-        {
-            obj.GetComponent<SpriteRenderer>().sortingOrder = ind;
-        }
-        playerSpriteRend.sortingOrder = ind1;
     }
 }
