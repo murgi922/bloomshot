@@ -23,7 +23,7 @@ public class PlayerYSort : MonoBehaviour
 
         float groundTop = groundRenderer.bounds.max.y;
 
-        playerRenderer.sortingOrder =
-            1000 + Mathf.RoundToInt((groundTop - feetY) * 100);
+        /*playerRenderer.sortingOrder =
+            1000 + Mathf.RoundToInt((groundTop - feetY) * 100);*/
     }
 }

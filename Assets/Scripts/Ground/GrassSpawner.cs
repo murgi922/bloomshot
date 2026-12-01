@@ -1,5 +1,7 @@
 
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Windows.Speech;
 
 public class GrassSpawner : MonoBehaviour
 {
@@ -22,8 +24,28 @@ public class GrassSpawner : MonoBehaviour
 
     private SpriteRenderer ground;
 
+    Dictionary<Vector3, SpriteRenderer> grassInfo = new Dictionary<Vector3, SpriteRenderer>();
+
+    [SerializeField] private Transform player;
+    private void Update()
+    {
+        foreach(KeyValuePair<Vector3, SpriteRenderer> dict in grassInfo)
+        {
+            if (player.position.y - 1 > dict.Key.y) dict.Value.sortingOrder = 2;
+            else dict.Value.sortingOrder = -3;
+        }
+    }
+    private void Start()
+    {
+        for (int i = 0; i < transform.childCount; i++)
+        {
+            Transform obj = transform.GetChild(i);
+            grassInfo[obj.position] = obj.GetComponent<SpriteRenderer>();
+        }
+    }
+
     [ContextMenu("Generate Grass")]
-    public void GenerateGrass()
+    private void GenerateGrass()
     {
         ground = GetComponent<SpriteRenderer>();
 
@@ -78,10 +100,11 @@ public class GrassSpawner : MonoBehaviour
                 // Lower on screen = further forward
                 sr.sprite = sprite;
                 sr.material = grassWindMaterial;
+                sr.sortingOrder = -3;
 
-                sr.sortingOrder = 1000 + Mathf.RoundToInt(
+                /*sr.sortingOrder = 1000 + Mathf.RoundToInt(
                     (bounds.max.y - position.y) * 100
-                );
+                );*/
             }
         }
 
